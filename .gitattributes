@@ -1,0 +1,3 @@
+# Shell scripts must keep LF line endings, otherwise the container fails with
+# "exec ./backend.entrypoint.sh: no such file or directory"
+*.sh text eol=lf

@@ -2,20 +2,22 @@ FROM python:3.12-alpine
 
 LABEL maintainer="mihai@developerakademie.com"
 LABEL version="1.0"
-LABEL description="Python 3.14.0a7 Alpine 3.21"
+LABEL description="Videoflix backend (Django + Gunicorn) on Python 3.12 Alpine"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY . .
+# ffmpeg is a runtime dependency (video conversion in movie_storage/api/tasks.py)
+RUN apk add --no-cache ffmpeg
 
-RUN apk update && \
-    apk add --no-cache --upgrade bash && \
-    apk add --no-cache postgresql-client ffmpeg && \
-    apk add --no-cache --virtual .build-deps gcc musl-dev postgresql-dev && \
-    pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt && \
-    apk del .build-deps && \
-    chmod +x backend.entrypoint.sh
+# Install dependencies first so this layer is cached until requirements.txt changes
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+RUN chmod +x backend.entrypoint.sh
 
 EXPOSE 8000
 
