@@ -175,7 +175,7 @@ RQ_QUEUES = {
 
 # Ändere und Erweitere die Konfiguration für static und media Dateien
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "static"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -260,7 +260,7 @@ Um gemachte Änderungen an der Datenbankstruktur an Docker zu übertragen hast d
     - erstelle die migrations Dateien direkt im Docker Container
 
     ```bash
-    docker-compose exec web python manage.py makemigrations
+    docker-compose exec backend python manage.py makemigrations
     ```
 
     Dieser Befehl wird direk in der Bash des Docker Containers ausgeführt. (Wir erinnern uns, unser Docker Setup
@@ -269,7 +269,7 @@ Um gemachte Änderungen an der Datenbankstruktur an Docker zu übertragen hast d
     - Führe die Migration aus:
 
     ```bash
-    docker-compose exec web python manage.py migrate
+    docker-compose exec backend python manage.py migrate
     ```
 
 ### requirements.txt
@@ -319,11 +319,11 @@ Migration der Datenbank fehlschlägt.**
     >
     > ```bash
     > # docker run --rm [OPTIONEN] <DEIN_IMAGE_NAME> <DEIN_MIGRATIONSBEFEHL>
-    > docker run --rm web python manage.py makemigrations
+    > docker compose run --rm --entrypoint "" backend python manage.py makemigrations
     >
     > # oftmals reicht dieser Befehl bereits aus um beim nächsten start das Problem zu umgehen.
     > # Zur Sicherheit kannst du aber auch direkt im Anschluss die eigentliche Migration durchführen.
-    > docker run --rm web python manage.py migrate
+    > docker compose run --rm --entrypoint "" backend python manage.py migrate
     > ```
     >
 ---
