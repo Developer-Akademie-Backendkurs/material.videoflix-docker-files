@@ -7,6 +7,11 @@ services:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 10s
+      retries: 120
     volumes:
       - postgres_data:/var/lib/postgresql
 
@@ -16,7 +21,7 @@ services:
     volumes:
       - redis_data:/data
 
-  web:
+  backend:
     build:
       context: .
       dockerfile: backend.Dockerfile
@@ -26,14 +31,26 @@ services:
     volumes:
       - .:/app
       - videoflix_media:/app/media
-      - videoflix_static:/app/static
+      - videoflix_static:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  web:
+    image: nginx:latest
+    container_name: videoflix_web
+
+    volumes:
+      - .:/app
+      - videoflix_media:/app/media:ro
+      - videoflix_static:/app/staticfiles:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "8000:8000"
-    environment:
-      - PYTHONUNBUFFERED=1
     depends_on:
-      - db
-      - redis
+      - backend
 
 
 
